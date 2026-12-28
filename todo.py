@@ -122,7 +122,11 @@ def main() -> int:
             elif choice == "2":
                 description = input("Task description: ")
                 due_date = input("Due date (YYYY-MM-DD, blank for today): ").strip()
-                task = task_list.add(description, due_date or None)
+                try:
+                    task = task_list.add(description, due_date or None)
+                except ValueError as error:
+                    print(error)
+                    continue
                 print(f'Added task {task["id"]}.')
             elif choice in {"3", "4"}:
                 try:

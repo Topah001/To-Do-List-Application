@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
-from todo import TaskList
+from todo import TaskList, main
 
 
 class TaskListTests(unittest.TestCase):
@@ -46,6 +47,13 @@ class TaskListTests(unittest.TestCase):
         self.assertTrue(self.task_list.delete(task_id))
         self.assertFalse(self.task_list.delete(task_id))
         self.assertEqual(TaskList(self.storage_path).tasks, [])
+
+    def test_menu_continues_after_an_invalid_due_date(self) -> None:
+        answers = ["2", "Pay rent", "tomorrow", "2", "Pay rent", "2026-11-01", "5"]
+        with patch("todo.TaskList", return_value=self.task_list), \
+                patch("builtins.input", side_effect=answers), patch("builtins.print"):
+            self.assertEqual(main(), 0)
+        self.assertEqual([task["due_date"] for task in self.task_list.tasks], ["2026-11-01"])
 
 
 if __name__ == "__main__":
